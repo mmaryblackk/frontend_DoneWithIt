@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Image, StyleSheet } from "react-native";
 import * as Yup from "yup";
 
@@ -10,16 +10,10 @@ import {
 } from "../components/forms";
 import { SafeScreen } from "../components/SafeScreen";
 
-import authApi from "../api/auth";
-import usersApi from "../api/users";
 import useAuth from "../auth/useAuth";
-import { useApi } from "../hooks/useApi";
-
-interface IUserInfo {
-  name: string;
-  email: string;
-  password: string;
-}
+import { useAuthStore } from "../store/useAuthStore";
+import { useUsersStore } from "../store/useUsersStore";
+import { IUserInfo } from "../types/intefaces";
 
 const validationSchema: Yup.Schema<IUserInfo> = Yup.object().shape({
   name: Yup.string().required().label("Name"),
@@ -28,26 +22,26 @@ const validationSchema: Yup.Schema<IUserInfo> = Yup.object().shape({
 });
 
 function RegisterScreen() {
-  const registerApi = useApi(usersApi.register);
-  const loginApi = useApi(authApi.login);
+  const { registerUser, error: registerError } = useUsersStore();
+  const { loginUser, error: authError } = useAuthStore();
   const auth = useAuth();
-  const [error, setError] = useState<string>("");
 
   const handleSubmit = async (userInfo: IUserInfo) => {
-    const result = await registerApi.request(userInfo);
-    if (!result.ok) {
-      if (result.data) setError(result.data.error);
-      else {
-        setError("An unexpected error occured.");
-        console.log(result);
-      }
+    await registerUser(userInfo);
+
+    if (registerError) {
+      console.log("Registration error:", registerError);
       return;
     }
-    const { data: authToken } = await loginApi.request(
-      userInfo.email,
-      userInfo.password
-    );
-    auth.logIn(authToken as string);
+
+    await loginUser(userInfo.email, userInfo.password);
+
+    if (authError) {
+      console.log("Login error:", authError);
+      return;
+    }
+    const token = useAuthStore().token;
+    auth.logIn(token as string);
   };
 
   return (
@@ -59,7 +53,10 @@ function RegisterScreen() {
           onSubmit={handleSubmit}
           validationSchema={validationSchema}
         >
-          <AppErrorMessage error={error} visible={!!error} />
+          <AppErrorMessage
+            error={registerError || authError || ""}
+            visible={!!(registerError || authError)}
+          />
           <AppFormField
             name="name"
             autoCapitalize="words"

@@ -3,17 +3,15 @@ import { StackScreenProps } from "@react-navigation/stack";
 import { useCallback } from "react";
 import { FlatList, StyleSheet } from "react-native";
 
+import { useListingsStore } from "../store/useListingsStore";
+
 import AppActivityIndicator from "../components/AppActivityIndicator";
 import Card from "../components/Card";
 import { SafeScreen } from "../components/SafeScreen";
 import AppButton from "../components/core/AppButton";
 import AppText from "../components/core/AppText";
 
-import listingsApi from "../api/listings";
-import { useApi } from "../hooks/useApi";
-
 import colors from "../config/colors";
-import { IError, IListing, IListingResponse } from "../types/intefaces";
 
 import { FeedStackParamList } from "../navigation/route-types";
 import routes from "../navigation/routes";
@@ -21,12 +19,7 @@ import routes from "../navigation/routes";
 type IListingsScreenProps = StackScreenProps<FeedStackParamList, "Listings">;
 
 function ListingsScreen({ navigation }: IListingsScreenProps) {
-  const {
-    request: loadListings,
-    data: listings,
-    error,
-    loading,
-  } = useApi<IListingResponse[], IError>(listingsApi.getListings);
+  const { listings, loadListings, loading, error } = useListingsStore();
 
   useFocusEffect(
     useCallback(() => {

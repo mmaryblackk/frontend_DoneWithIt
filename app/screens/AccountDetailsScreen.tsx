@@ -15,11 +15,11 @@ import useAuth from "../auth/useAuth";
 interface IUserEditFormValues {
   name: string;
   email: string;
-  avatar?: string | null;
+  avatarUrl?: string | null;
 }
 
 const validationSchema: Yup.Schema<IUserEditFormValues> = Yup.object({
-  avatar: Yup.string().optional().nullable(),
+  avatarUrl: Yup.string().nullable(),
   name: Yup.string().required().min(1).label("Name"),
   email: Yup.string().email().required().min(1).label("Email"),
 });
@@ -39,13 +39,17 @@ function AccountDetailsScreen() {
         <View style={styles.pencilIcon}>
           <Icon name="pencil" backgroundColor={colors.primary} />
         </View>
-        <ImageInput onChangeImage={() => {}} borderRadius={50} />
+        <ImageInput
+          imageUri={user?.avatarUrl ?? ""}
+          onChangeImage={() => {}}
+          borderRadius={50}
+        />
       </View>
 
       <View style={styles.form}>
         <AppForm<IUserEditFormValues>
           initialValues={{
-            avatar: user!.avatar,
+            avatarUrl: user!.avatarUrl,
             name: user!.name,
             email: user!.email,
           }}

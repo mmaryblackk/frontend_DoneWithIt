@@ -4,8 +4,15 @@ import { ICategory, IError } from "../types/intefaces";
 
 const ENDPOINT = "/categories";
 
-const getCategories = (): Promise<ApiResponse<ICategory[], IError>> =>
-  client.get(ENDPOINT);
+const getCategories = async (): Promise<ICategory[]> => {
+  const response: ApiResponse<ICategory[], IError> = await client.get(ENDPOINT);
+
+  if (response.ok && response.data) {
+    return response.data;
+  } else {
+    throw new Error(response.problem || "Failed to load categories");
+  }
+};
 
 export default {
   getCategories,

@@ -1,18 +1,33 @@
 import { ApiResponse } from "apisauce";
-import { IError, IListing, IListingResponse } from "../types/intefaces";
+import { IError, IListingRequest, IListingResponse } from "../types/intefaces";
 import client from "./client";
 
 const ENDPOINT = "/listings";
 
-const getListings = (): Promise<ApiResponse<IListingResponse[], IError>> =>
-  client.get(ENDPOINT);
+const getListings = async (): Promise<IListingResponse[]> => {
+  const response: ApiResponse<IListingResponse[], IError> = await client.get(
+    ENDPOINT
+  );
 
-const getListingById = (
-  id: string
-): Promise<ApiResponse<IListingResponse, IError>> =>
-  client.get(`${ENDPOINT}/${id}`);
+  if (response.ok && response.data) {
+    return response.data;
+  } else {
+    throw new Error(response.problem || "Failed to load listings");
+  }
+};
 
-const addListing = async (listing: IListing) => {
+const getListingById = async (listingId: string): Promise<IListingResponse> => {
+  const response: ApiResponse<IListingResponse, IError> = await client.get(
+    `${ENDPOINT}/${listingId}`
+  );
+  if (response.ok && response.data) {
+    return response.data;
+  } else {
+    throw new Error(response.problem || "Failed to load listing");
+  }
+};
+
+const addListing = async (listing: IListingRequest) => {
   const data = new FormData();
 
   data.append("title", listing.title);

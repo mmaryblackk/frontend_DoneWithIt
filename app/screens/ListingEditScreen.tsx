@@ -11,14 +11,13 @@ import { SafeScreen } from "../components/SafeScreen";
 
 import UploadScreen from "./UploadScreen";
 
-import { useApi } from "../hooks/useApi";
 import { useLocation } from "../hooks/useLocation";
 
-import categoriesApi from "../api/categories";
-import listings from "../api/listings";
 import useAuth from "../auth/useAuth";
 
-import { ICategory, IError, IListing } from "../types/intefaces";
+import { useCategoriesStore } from "../store/useCategoriesStore";
+import { useListingsStore } from "../store/useListingsStore";
+import { IListingRequest } from "../types/intefaces";
 
 export interface IListingEditFormValues {
   title: string;
@@ -50,10 +49,8 @@ function ListingEditScreen() {
   const { user } = useAuth();
   const [uploadVisible, setUploadVisible] = useState<boolean>(false);
 
-  const { request: loadCategories, data: categories } = useApi<
-    ICategory[],
-    IError
-  >(categoriesApi.getCategories);
+  const { categories, loadCategories } = useCategoriesStore();
+  const { addListing } = useListingsStore();
 
   useEffect(() => {
     loadCategories();
@@ -64,28 +61,11 @@ function ListingEditScreen() {
     { resetForm }: FormikHelpers<IListingEditFormValues>
   ) => {
     setUploadVisible(true);
-    const result = await listings.addListing({
+    await addListing({
       ...values,
       userId: user!._id,
       location,
-    } as IListing);
-    console.log("Submitting form with values:", {
-      ...values,
-      userId: user!._id,
-      location,
-    });
-
-    if (!result.ok) {
-      console.log("Add listing failed", {
-        ok: result.ok,
-        status: result.status,
-        problem: result.problem,
-        data: result.data,
-        originalError: result.originalError?.message,
-      });
-      setUploadVisible(false);
-      return alert("Could not save the listing.");
-    }
+    } as IListingRequest);
 
     resetForm();
   };

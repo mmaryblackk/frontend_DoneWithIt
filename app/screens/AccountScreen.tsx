@@ -54,8 +54,8 @@ function AccountScreen({ navigation }: IAccountScreenProps) {
         <ListItem
           title={user.name}
           subTitle={user.email}
-          {...(user.avatar
-            ? { image: { uri: user.avatar } }
+          {...(user.avatarUrl
+            ? { image: { uri: user.avatarUrl } }
             : {
                 IconComponent: (
                   <Icon

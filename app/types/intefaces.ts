@@ -1,7 +1,7 @@
 import { ComponentProps } from "react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
-export interface IListing {
+export interface IListingRequest {
   _id: string;
   title: string;
   price: number;
@@ -35,7 +35,13 @@ export interface IUser {
   name: string;
   email: string;
   password: string;
-  avatar: string | null;
+  avatarUrl: string | null;
+}
+
+export interface IUserInfo {
+  name: string;
+  email: string;
+  password: string;
 }
 
 export interface ICategory {

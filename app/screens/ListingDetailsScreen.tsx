@@ -1,15 +1,19 @@
 import { StackScreenProps } from "@react-navigation/stack";
-import { Image } from "expo-image";
-import React from "react";
+import React, { useEffect } from "react";
 import {
+  Dimensions,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
   View,
 } from "react-native";
+import Swiper from "react-native-swiper";
 
+import AppActivityIndicator from "../components/AppActivityIndicator";
 import AppText from "../components/core/AppText";
+import Icon from "../components/core/Icon";
 import ContactSellerForm from "../components/forms/ContactSellerForm";
 import { ListItem } from "../components/lists";
 import Maps from "../components/Maps";
@@ -17,18 +21,27 @@ import Maps from "../components/Maps";
 import colors from "../config/colors";
 
 import { FeedStackParamList } from "../navigation/route-types";
+import { useUsersStore } from "../store/useUsersStore";
 
 type IListingDetailsScreenProps = StackScreenProps<
   FeedStackParamList,
   "ListingDetails"
 >;
 
+const { width } = Dimensions.get("window");
+
 function ListingDetailsScreen({ route }: IListingDetailsScreenProps) {
   const { item } = route.params;
-  console.log(item);
+
+  const { currentUser: user, loadUserById } = useUsersStore();
+
+  useEffect(() => {
+    loadUserById(item.user._id);
+  }, [item.user._id]);
 
   const imageUrl = item.images[0].url;
-  const thumbnailUrl = item.images[0].thumbnailUrl;
+
+  if (!user) return <AppActivityIndicator visible={!user} />;
 
   return (
     <KeyboardAvoidingView
@@ -36,13 +49,32 @@ function ListingDetailsScreen({ route }: IListingDetailsScreenProps) {
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 100}
     >
       <ScrollView>
-        <Image
-          style={styles.image}
-          source={{ uri: imageUrl }}
-          placeholder={{ uri: thumbnailUrl }}
-          contentFit="cover"
-          transition={500}
-        />
+        {item.images.length > 1 ? (
+          <Swiper
+            style={{ height: 300 }}
+            containerStyle={{ height: 300 }}
+            loadMinimal
+            loadMinimalSize={item.images.length}
+            showsPagination
+            dotStyle={{ backgroundColor: "rgba(255,255,255,0.5)" }}
+            activeDotStyle={{ backgroundColor: colors.primary }}
+          >
+            {item.images.map((img) => (
+              <Image
+                key={img.url}
+                style={{ width, height: 300 }}
+                source={{ uri: img.url }}
+                resizeMode="cover"
+              />
+            ))}
+          </Swiper>
+        ) : (
+          <Image
+            style={styles.image}
+            source={{ uri: imageUrl }}
+            resizeMode="cover"
+          />
+        )}
         <View style={styles.detailsContainer}>
           <AppText style={styles.title}>{item.title}</AppText>
           {item.description && (
@@ -52,9 +84,19 @@ function ListingDetailsScreen({ route }: IListingDetailsScreenProps) {
         </View>
         <View>
           <ListItem
-            title={item.user.name}
+            title={user.name}
             subTitle="5 Listings"
-            image={require("../assets/icon.png")}
+            {...(user.avatarUrl
+              ? { image: { uri: user.avatarUrl } }
+              : {
+                  IconComponent: (
+                    <Icon
+                      name="account"
+                      backgroundColor={colors.light2}
+                      size={60}
+                    />
+                  ),
+                })}
           />
         </View>
         <ContactSellerForm listing={item} />
